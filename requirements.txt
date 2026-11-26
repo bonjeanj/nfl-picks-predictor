@@ -6,3 +6,4 @@ joblib
 typer
 rich
 requests
+python-dotenv

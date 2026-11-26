@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name="nfl-picks"
 version="1.0.0"
 requires-python=">=3.11"
-dependencies=["pandas","numpy","scikit-learn","xgboost","joblib","typer","rich","requests"]
+dependencies=["pandas","numpy","scikit-learn","xgboost","joblib","typer","rich","requests","python-dotenv"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -9,6 +9,16 @@ dist/
 .coverage
 htmlcov/
 
+.env
+.env.*
+!.env.example
+
 /data/games.csv
+/data/pregame_games.csv
+/data/predictions.csv
+/data/results.csv
+/data/email_history.csv
+/data/weekly_picks.csv
+/data/weekly_standings.csv
 /models/
 /config/personal_biases.json

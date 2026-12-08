@@ -118,11 +118,11 @@ def _key_or_error(value, name):
 	return value
 
 
-def _fetch_api_ninjas(season, week):
+def _fetch_api_ninjas(season, week=None):
 	key = _key_or_error(API_NINJAS_API_KEY, "API_NINJAS_API_KEY")
 	headers = {"X-Api-Key": key}
 	offset = 0
-	week_games = []
+	season_games = []
 	while True:
 		page = _get_json(
 			API_NINJAS_GAMES_URL,
@@ -131,19 +131,19 @@ def _fetch_api_ninjas(season, week):
 		)
 		if not isinstance(page, list):
 			raise ValueError("API Ninjas returned an unexpected NFL games response.")
-		week_games.extend(
+		season_games.extend(
 			game
 			for game in page
-			if pd.to_numeric(game.get("week"), errors="coerce") == week
+			if week is None
+			or pd.to_numeric(game.get("week"), errors="coerce") == week
 		)
 		if len(page) < 50:
 			break
 		offset += len(page)
-	if not week_games:
-		raise ValueError(
-			f"API Ninjas returned no games for season {season}, week {week}."
-		)
-	return week_games
+	if not season_games:
+		period = f", week {week}" if week is not None else ""
+		raise ValueError(f"API Ninjas returned no games for season {season}{period}.")
+	return season_games
 
 
 def _fetch_odds():

@@ -21,7 +21,7 @@ from nfl_picks.config import (
 	WEEKLY_PICKS_PATH,
 	WEEKLY_STANDINGS_PATH,
 )
-from nfl_picks.data.fetch_games import fetch_games
+from nfl_picks.data.fetch_games import fetch_games, merge_games
 from nfl_picks.data.email_history import store_email_submission
 from nfl_picks.data.parse_email import normalize_team, parse_email
 from nfl_picks.data.sync_week import (
@@ -68,9 +68,14 @@ def _load_games(path):
 	if path.exists():
 		games = pd.read_csv(path)
 	else:
-		games = fetch_games()
+		games = fetch_games(_current_nfl_season())
 	games = _merge_game_context(games)
 	return games.reset_index(drop=True)
+
+
+def _current_nfl_season():
+	today = datetime.now()
+	return today.year if today.month >= 8 else today.year - 1
 
 
 def _load_mapping(path, key_column, value_columns):
@@ -107,11 +112,29 @@ def _game_team_code(team):
 
 @app.command()
 def fetch():
-	"""Download the latest game schedule and historical results."""
+	"""Fetch the latest NFL season from API Ninjas and preserve game history."""
 	GAMES_PATH.parent.mkdir(parents=True, exist_ok=True)
-	games = fetch_games()
+	existing = pd.read_csv(GAMES_PATH) if GAMES_PATH.exists() else pd.DataFrame()
+	season_values = (
+		pd.to_numeric(existing.get("season"), errors="coerce")
+		if "season" in existing
+		else pd.Series(dtype=float)
+	)
+	season = (
+		int(season_values.max())
+		if season_values.notna().any()
+		else _current_nfl_season()
+	)
+	try:
+		updates = fetch_games(season)
+		games = merge_games(existing, updates)
+	except (ValueError, requests.RequestException) as error:
+		raise typer.BadParameter(str(error)) from error
 	games.to_csv(GAMES_PATH, index=False)
-	typer.echo(f"Saved {len(games)} games to {GAMES_PATH}")
+	typer.echo(
+		f"Saved {len(games)} total games to {GAMES_PATH}; "
+		f"refreshed {len(updates)} games for season {season}."
+	)
 
 
 @app.command()

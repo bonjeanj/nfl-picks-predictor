@@ -15,7 +15,7 @@ nfl-picks train
 nfl-picks predict-week --week 10
 ```
 
-`fetch` downloads nflverse game data to `data/games.csv`. Run it to refresh the schedule and historical results. `train` saves the model to `models/nfl_model.joblib`; `predict-week` predicts unplayed games for the latest season in the data. Use `--season YEAR` to select a season.
+`fetch` uses `API_NINJAS_API_KEY` to refresh the latest season in `data/games.csv` while preserving older seasons used for training. `train` saves the model to `models/nfl_model.joblib`; `predict-week` predicts unplayed games for the latest season in the data. Use `--season YEAR` to select a season.
 
 For API credentials, copy `.env.example` to `.env` in the repository root and fill in rotated keys. `.env` is git-ignored and loaded automatically; never commit or paste real keys into chat.
 
@@ -30,7 +30,7 @@ nfl-picks fetch-week --season 2026 --week 12
 nfl-picks predict-week --season 2026 --week 12
 ```
 
-`fetch-week` gets NFL schedule/results from API Ninjas, betting markets from The Odds API, and game-day forecasts from ESPN/Open-Meteo. It appends a timestamped pregame snapshot to `data/pregame_games.csv` without scores, creates/updates `data/results.csv` for games already final, and ensures `data/predictions.csv` exists. `fetch` downloads historical games for training; `predict-week` predicts only games whose kickoff time has not passed and appends the model's pick, home/away probabilities, confidence, and input snapshot ID to `data/predictions.csv`. Prediction requires an existing trained model.
+`fetch-week` gets NFL schedule/results from API Ninjas, betting markets from The Odds API, and game-day forecasts from ESPN/Open-Meteo. It appends a timestamped pregame snapshot to `data/pregame_games.csv` without scores, creates/updates `data/results.csv` for games already final, and ensures `data/predictions.csv` exists. `fetch` refreshes the latest season from API Ninjas while retaining older game history for training; `predict-week` predicts only games whose kickoff time has not passed and appends the model's pick, home/away probabilities, confidence, and input snapshot ID to `data/predictions.csv`. Prediction requires an existing trained model.
 
 Pregame snapshots keep a history of each fetch; predictions use the latest snapshot per game. Each prediction row also records the exact model feature values, selected feature columns, coach/team names, and applied biases, alongside the `snapshot_id`. This preserves the values used even if you later change coach tiers or other inputs. Coaches are taken from the NFL response when available, otherwise from matching `home_coach`/`away_coach` fields in `data/game_context.csv`. Weather uses the venue forecast; `game_context.csv` can supply wind and precipitation if the feed has no values. Review the saved pregame file for missing fields before relying on a prediction. The pregame, prediction, and result CSVs are git-ignored and remain local.
 
